@@ -1,6 +1,6 @@
 # Analisi statistica del passo tra le sezioni (sezioni a 50 m)
 
-Analisi delle sezioni attuali, in due rami: **V** (V00000–V03000, Brenta vecchio) e **B** (B00000–B33800, da Caldonazzo a valle). Stato del 26 novembre 2026: dopo le ultime modifiche a mano (B00150, B01150, B01900, B02000, B13100, B16850 e i vertici vicini alla B06800) e con le eccezioni accettate dall'utente (backup `20261126b`). Il contesto è nel [registro di lavoro](workflow.md) e nelle [regole e metodo](Brenta_regole_e_metodo.md).
+Analisi delle sezioni attuali, in due rami: **V** (V00000–V03000, Brenta vecchio) e **B** (B00000–B33800, da Caldonazzo a valle). Stato del 1° dicembre 2026: dopo le ultime modifiche a mano (B00150, B01150, B01900, B02000, B13100, B16850, le sezioni di Borgo da B16150 a B16650 e i vertici vicini alla B06800) e con le eccezioni accettate dall'utente (backup `20261201b`). Il contesto è nel [registro di lavoro](workflow.md) e nelle [regole e metodo](Brenta_regole_e_metodo.md).
 
 * **Script:** `scripts/dx_dev.py` per le tabelle ([scheda](scripts/dx_dev.md)) e `scripts/dx_dev_fig.py` per le figure ([scheda](scripts/dx_dev_fig.md)). Rami ed eccezioni vengono letti dalla configurazione [rcs_config_brenta_vb.json](rcs_config_brenta_vb.json).
 * **Dati di ogni coppia:** [Brenta_dx_dev_50m.csv](Brenta_dx_dev_50m.csv).
@@ -20,9 +20,9 @@ Le statistiche sono date due volte:
 
 Le eccezioni sono quelle accettate dall'utente il 24 novembre 2026 (regole e metodo, §14 bis):
 * **sezioni** (escludono le due coppie che toccano): B16100 (3 vertici); B15950, B16250, B16450, B16600, B16650 (vertice vicino su una linea bloccata dei muri di Borgo); B08900 (regola dei nodi vicini);
-* **coppie di passo:** V00000–V00050, V01050–V01100, B01150–B01200, B01900–B01950, B02000–B02050, B02100–B02150, B02250–B02300, B15900–B15950, B15950–B16000, B16050–B16100, B16300–B16350, B16400–B16450, B16450–B16500, B16600–B16650, B16850–B16900, B17050–B17100, B27350–B27400.
+* **coppie di passo:** V00000–V00050, V01050–V01100, B01150–B01200, B01900–B01950, B02000–B02050, B02100–B02150, B02250–B02300, B15900–B15950, B15950–B16000, B16050–B16100, B16400–B16450, B16450–B16500, B16600–B16650, B16850–B16900, B17050–B17100, B27350–B27400.
 
-In tutto sono escluse 24 coppie: 2 nel ramo V e 22 nel ramo B.
+In tutto sono escluse 23 coppie: 2 nel ramo V e 21 nel ramo B.
 
 Nelle figure le coppie in eccezione sono disegnate con un cerchio vuoto grigio.
 
@@ -93,10 +93,10 @@ Vale 0 per due sezioni parallele e cresce quando convergono da un lato (figura 1
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | V, tutte | 60 | 0.0120 | 0.0083 | 0.0125 | 0.0266 | 0.0338 | 0.0547 | 0.0580 | 24 | 10 | 3 | 0 | 3.74 | 19.8 |
 | B, tutte | 676 | 0.0207 | 0.0076 | 0.0316 | 0.0645 | 0.0899 | 0.1428 | 0.2482 | 303 | 206 | 89 | 20 | 3.74 | 35.0 |
-| **Totale, tutte** | 736 | 0.0200 | 0.0076 | 0.0306 | 0.0613 | 0.0865 | 0.1411 | 0.2482 | 327 | 216 | 92 | 20 | 3.74 | 33.8 |
+| **Totale, tutte** | 736 | 0.0200 | 0.0077 | 0.0306 | 0.0613 | 0.0865 | 0.1411 | 0.2482 | 327 | 216 | 92 | 20 | 3.74 | 33.8 |
 | V, senza eccezioni | 58 | 0.0114 | 0.0083 | 0.0116 | 0.0260 | 0.0294 | 0.0548 | 0.0580 | 23 | 9 | 2 | 0 | 3.58 | 19.7 |
-| B, senza eccezioni | 654 | 0.0200 | 0.0075 | 0.0295 | 0.0628 | 0.0866 | 0.1385 | 0.1804 | 291 | 197 | 84 | 17 | 3.37 | 35.5 |
-| **Totale, senza eccezioni** | 712 | 0.0193 | 0.0076 | 0.0286 | 0.0595 | 0.0838 | 0.1372 | 0.1804 | 314 | 206 | 86 | 17 | 3.38 | 34.2 |
+| B, senza eccezioni | 655 | 0.0200 | 0.0075 | 0.0295 | 0.0627 | 0.0865 | 0.1385 | 0.1804 | 292 | 197 | 84 | 17 | 3.38 | 35.5 |
+| **Totale, senza eccezioni** | 713 | 0.0193 | 0.0076 | 0.0285 | 0.0595 | 0.0838 | 0.1372 | 0.1804 | 315 | 206 | 86 | 17 | 3.39 | 34.2 |
 
 **Tabella 4.** Le 15 coppie con dx_dev più alto, su tutte le coppie. Le distanze sono in metri; dx_avg − dx_c è la differenza della tabella 2.
 
@@ -147,22 +147,22 @@ Partendo dalla serie dei dx_avg,i di un insieme di coppie (un ramo, o tutto il m
 | Insieme | Coppie | Media dx_avg (m) | Dev. std (m) | Min dx_avg (m) | Coppia del min | Max dx_avg (m) | dx_dev_abs | min/media | dx_dev_abs su dx_c | dx_dev_abs su dx_min |
 |---|---|---|---|---|---|---|---|---|---|---|
 | V, tutte | 60 | 50.12 | 0.46 | 49.07 | V02800–V02850 | 52.28 | 0.0210 | 0.979 | 0.0085 | 0.0610 |
-| B, tutte | 676 | 50.06 | 0.76 | 40.90 | B02250–B02300 | 53.12 | 0.1829 | 0.817 | 0.0599 | 0.3582 |
-| **Totale, tutte** | 736 | 50.07 | 0.74 | 40.90 | B02250–B02300 | 53.12 | **0.1830** | 0.817 | 0.0599 | 0.3587 |
+| B, tutte | 676 | 50.06 | 0.76 | 40.90 | B02250–B02300 | 53.13 | 0.1829 | 0.817 | 0.0599 | 0.3581 |
+| **Totale, tutte** | 736 | 50.07 | 0.74 | 40.90 | B02250–B02300 | 53.13 | **0.1830** | 0.817 | 0.0599 | 0.3587 |
 | V, senza eccezioni | 58 | 50.08 | 0.37 | 49.07 | V02800–V02850 | 51.73 | 0.0203 | 0.980 | 0.0076 | 0.0609 |
-| B, senza eccezioni | 654 | 50.11 | 0.51 | 45.82 | B18750–B18800 | 52.19 | 0.0855 | 0.914 | 0.0081 | 0.1966 |
-| **Totale, senza eccezioni** | 712 | 50.10 | 0.50 | 45.82 | B18750–B18800 | 52.19 | **0.0855** | 0.915 | 0.0081 | 0.1972 |
+| B, senza eccezioni | 655 | 50.11 | 0.51 | 45.82 | B18750–B18800 | 52.19 | 0.0855 | 0.914 | 0.0081 | 0.1966 |
+| **Totale, senza eccezioni** | 713 | 50.10 | 0.50 | 45.82 | B18750–B18800 | 52.19 | **0.0855** | 0.915 | 0.0081 | 0.1972 |
 
 **Tabella 6.** Percentili dello scarto di ogni coppia dalla media del suo insieme, e_i = (dx_avg,i − media) / media, e numero di coppie sotto −2%, −5% e −10%. Lo scarto è con segno: negativo per le coppie più corte della media.
 
 | Insieme | 1° perc. | 5° perc. | 10° perc. | Mediana | 90° perc. | 95° perc. | 99° perc. | e < −0.02 | e < −0.05 | e < −0.10 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | V, tutte | −0.0187 | −0.0087 | −0.0082 | −0.0010 | 0.0075 | 0.0077 | 0.0367 | 1 | 0 | 0 |
-| B, tutte | −0.0636 | −0.0154 | −0.0075 | 0.0027 | 0.0093 | 0.0112 | 0.0227 | 30 | 9 | 2 |
-| **Totale, tutte** | −0.0614 | −0.0146 | −0.0073 | 0.0024 | 0.0091 | 0.0110 | 0.0235 | 30 | 9 | 2 |
+| B, tutte | −0.0636 | −0.0151 | −0.0075 | 0.0027 | 0.0093 | 0.0112 | 0.0227 | 30 | 9 | 2 |
+| **Totale, tutte** | −0.0614 | −0.0146 | −0.0073 | 0.0023 | 0.0091 | 0.0110 | 0.0235 | 30 | 9 | 2 |
 | V, senza eccezioni | −0.0181 | −0.0085 | −0.0075 | −0.0003 | 0.0074 | 0.0083 | 0.0190 | 1 | 0 | 0 |
-| B, senza eccezioni | −0.0354 | −0.0118 | −0.0077 | 0.0018 | 0.0084 | 0.0104 | 0.0201 | 22 | 3 | 0 |
-| **Totale, senza eccezioni** | −0.0349 | −0.0117 | −0.0077 | 0.0017 | 0.0083 | 0.0102 | 0.0214 | 23 | 3 | 0 |
+| B, senza eccezioni | −0.0354 | −0.0117 | −0.0077 | 0.0018 | 0.0084 | 0.0104 | 0.0200 | 22 | 3 | 0 |
+| **Totale, senza eccezioni** | −0.0349 | −0.0117 | −0.0077 | 0.0015 | 0.0083 | 0.0102 | 0.0214 | 23 | 3 | 0 |
 
 ![dx_avg ordinati](figures/fig07_dx_avg_ordinati.png)
 
@@ -189,7 +189,7 @@ Partendo dalla serie dei dx_avg,i di un insieme di coppie (un ramo, o tutto il m
 | B18750–B18800 | 45.82 | −0.0848 | 50.50 | 39.45 | 0.1390 | 35.4 | |
 | B17700–B17750 | 46.54 | −0.0704 | 50.25 | 41.16 | 0.1157 | 32.2 | |
 | B01900–B01950 | 46.64 | −0.0684 | 50.51 | 37.46 | 0.1968 | 50.7 | sì |
-| B16050–B16100 | 46.76 | −0.0661 | 49.98 | 44.71 | 0.0438 | 12.0 | sì |
+| B16050–B16100 | 46.76 | −0.0660 | 49.98 | 44.71 | 0.0438 | 12.0 | sì |
 | B16400–B16450 | 46.92 | −0.0629 | 47.14 | 46.56 | 0.0077 | 3.1 | sì |
 | B21100–B21150 | 47.14 | −0.0585 | 50.00 | 39.61 | 0.1596 | 26.1 | |
 | B18700–B18750 | 47.77 | −0.0459 | 50.00 | 43.36 | 0.0922 | 20.9 | |
@@ -202,7 +202,7 @@ Partendo dalla serie dei dx_avg,i di un insieme di coppie (un ramo, o tutto il m
 **Altri dati**
 
 * **dx_min più corti:** B27350–B27400 31.47 m, B02250–B02300 36.98, B01900–B01950 37.46, B18750–B18800 39.45, B21100–B21150 39.61, B17700–B17750 41.16, B27750–B27800 41.63, B02100–B02150 42.32, B21050–B21100 42.58, B32400–B32450 42.62.
-* **dx_avg più lunghi:** B16450–B16500 53.12 m, V00000–V00050 52.28, B30400–B30450 52.19, V02700–V02750 51.73, B30350–B30400 51.51, B32400–B32450 51.33, B26600–B26650 51.28, B26650–B26700 51.26, B30450–B30500 51.21, B21150–B21200 51.19.
+* **dx_avg più lunghi:** B16450–B16500 53.13 m, V00000–V00050 52.28, B30400–B30450 52.19, V02700–V02750 51.73, B30350–B30400 51.51, B32400–B32450 51.33, B26600–B26650 51.28, B26650–B26700 51.26, B30450–B30500 51.21, B21150–B21200 51.19.
 
 **Come leggere l'analisi 2**
 

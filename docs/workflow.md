@@ -851,3 +851,37 @@ L'utente ha allargato a mano la B16850 e ha ritoccato le breakline 896, 920 e 92
 ## 26 novembre 2026: eccezione B16850–B16900
 
 L'utente accetta come eccezione di passo la coppia B16850–B16900 (50.62 m lungo la linea d'asse, B16850 allargata a mano). È registrata in `docs/rcs_config_brenta_vb.json` e nel §14 bis delle regole. `verify3.py`: il passo coincide di nuovo esattamente con le eccezioni. Analisi del passo rifatta: 24 coppie escluse, dx_dev_abs senza eccezioni 0.085 (B18750–B18800), con tutte le coppie 0.183. Nessun layer scritto.
+
+## 1 dicembre 2026: sezioni di Borgo modificate a mano e muri suddivisi
+
+L'utente ha modificato a mano le sezioni di Borgo da B16150 a B16650 e la nodestring `idrometro_Borgo`, e ha ritoccato le breakline 894, 895, 910. Le sezioni ora attraversano le strisce dei muri e le dividono in pezzi.
+
+1. **Riparazioni** (`fix_manual.py`): z = m = 0 sulle sezioni B16150 e B16250; un vertice della breakline 894 a 0.2 mm dall'incrocio con la B16550 portato sull'incrocio.
+2. **Bankpoint e centerpoint** (`sync_cp_bp.py`): 8 centerpoint spostati di pochi millimetri; 12 bankpoint diventano `manuale` (B16150–B16600; la B16550 non è più `nodestring`).
+3. **Punti regione:** 13 facce senza punto, riconosciute togliendo le sezioni di Borgo e `idrometro_Borgo` dal grafo:
+   * 12 pezzi delle strisce dei muri: `muro`, materiale 11, area massima 2.0 (fid 1057–1059, 1061–1069);
+   * 1 faccia di 149 m² vicino alla B16550: `sponda_antro`, materiale 2, area massima 2.0 (fid 1060).
+4. Tutto in una scrittura, backup `20261201a`. Linee dei muri bloccate ricalcolate (le precedenti restano bloccate).
+
+### Verifiche (file riletti dal disco)
+
+1. `sync_cp_bp.py`: 0 cambiamenti; le quote coincidono con il DTM.
+2. Regola dei nodi vicini e angoli: coincidono con le eccezioni. L'eccezione di passo B16300–B16350 non serve più.
+3. **Da sistemare prima della mesh:** `idrometro_Borgo` e la B16550 non coincidono più. La nodestring finisce sulla sezione, mentre la sezione comincia a 1.1 mm dalla nodestring: fra le due restano 2 facce di area quasi nulla, senza punto. Va deciso con l'utente come farle coincidere.
+
+## 1 dicembre 2026, pomeriggio: idrometro di Borgo sistemato dall'utente, analisi del passo
+
+L'utente ha sistemato a mano `idrometro_Borgo` e la B16550: ora la nodestring sta tutta sulla sezione (i suoi due vertici sono sulla sezione, angolo 0°), e la B16550 si allunga di 1.25 m a sinistra fino al muro esterno. Le due facce sottilissime fra le due linee sono sparite.
+
+1. **Bankpoint:** `B16550_sx` spostato di 1.25 m (`manuale`). Backup `20261201b` (linee d'asse, centerpoint, bankpoint).
+2. **`verify3.py` della skill:** una nodestring posata su una sezione (tutti i vertici sulla sezione) è ora classificata come `nodestring on section`, non come incrocio.
+3. **Eccezione scaduta:** B16300–B16350 è di nuovo nel passo; tolta dalla configurazione.
+
+### Verifiche (file riletti dal disco)
+
+1. `sync_cp_bp.py`: 0 cambiamenti; le quote coincidono con il DTM; `fix_manual.py` e `snap_near_nodes.py`: nulla da correggere.
+2. `check_regions.py`: 917 facce, nessuna senza punto, nessuna con due punti, nessuna faccia sottile.
+3. `verify3.py`: nessun incrocio fra sezioni e nodestring; passo, nodi vicini e angoli coincidono con le eccezioni. Restano i soli avvisi noti.
+4. Tabella delle sezioni e analisi del passo rigenerate: 23 coppie escluse; dx_dev_abs 0.183 con tutte le coppie (B02250–B02300), 0.085 senza eccezioni (B18750–B18800).
+
+I layer sono pronti per la mesh.

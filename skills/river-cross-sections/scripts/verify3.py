@@ -168,6 +168,9 @@ T = shapely.STRtree(SL); a, b = T.query(SL, predicate='intersects'); x1 = [(sec[
 NL = [LineString(co(g)) for g in oth.geometry]; a2, b2 = T.query(NL, predicate='intersects')
 def kind(i, j):
     if NL[i].equals(SL[j]): return 'equal'
+    # a nodestring lying on the section (every vertex on it, e.g. a gauge shorter than the section) overlaps it: not a crossing
+    if all(SL[j].distance(Point(p)) < 1e-6 for p in co(NL[i])): return 'nodestring on section'
+    if all(NL[i].distance(Point(p)) < 1e-6 for p in co(SL[j])): return 'section on nodestring'
     e = [Point(p) for p in co(SL[j])]; x = co(NL[i].intersection(SL[j]))
     return 'section end on nodestring' if all(min(q.distance(Point(p)) for q in e) < 1e-6 for p in x) else 'cross'
 x2 = [(oth['name'].iloc[i], sec['name'].iloc[j], kind(i, j)) for i, j in zip(a2, b2)]

@@ -11,7 +11,7 @@ Il dominio copre circa 34 km di asta principale, dalla condizione al contorno di
 Le sezioni trasversali sono ogni **50 ± 0.5 m** lungo l'alveo e sono divise in **due rami indipendenti**:
 
 * **V, Brenta vecchio:** dalla **V00000** alla V03000, cioè 61 sezioni. La V00000 è la nodestring della divergenza dall'asta principale.
-* **B, asta principale:** da Caldonazzo a valle, dalla **B00000** alla B33800, cioè 677 sezioni. La B00000 è a 23.02 m dal BC di monte. La B16550 coincide con l'idrometro di Borgo.
+* **B, asta principale:** da Caldonazzo a valle, dalla **B00000** alla B33800, cioè 677 sezioni. La B00000 è a 23.02 m dal BC di monte. La B16550 passa per l'idrometro di Borgo: la nodestring `idrometro_Borgo` sta tutta sulla sezione.
 
 Ogni sezione va da un punto di sponda (bankpoint) a quello opposto ed è usata in BASEMENT come nodestring di controllo.
 
@@ -105,7 +105,7 @@ Il grafo planare ha le stesse facce di prima dell'allargamento.
 
   La perpendicolarità è una penalità, non un vincolo.
 * **Nomi:** lettera del ramo seguita dalla posizione nel ramo moltiplicata per 50, a cinque cifre: `V00000` … `V03000`, `B00000` … `B33800`. Il nome è nominale; la progressiva vera è in `s_m` dei centerpoint. Per esempio la B16000 è a s = 16 102.77 m.
-* **Sezione dell'idrometro di Borgo:** la **B16550** coincide esattamente con la nodestring `idrometro_Borgo` (stessi due vertici, il sinistro per primo). È la misura di portata più affidabile del modello. I suoi bankpoint sono gli estremi della nodestring, con `tipo` `nodestring` e `regola` `idrometro_Borgo`.
+* **Sezione dell'idrometro di Borgo:** la **B16550** contiene la nodestring `idrometro_Borgo`: i due vertici della nodestring stanno esattamente sulla sezione, che si allunga di 1.25 m a sinistra, fino al muro esterno. Così fu deciso dall'utente il 1° dicembre 2026; prima le due linee coincidevano. È la misura di portata più affidabile del modello. I bankpoint della B16550 sono `manuale`.
 * **V00000:** è la nodestring della divergenza. I suoi bankpoint sono i due estremi, con `tipo` `nodestring` e `regola` `V00000`; il centerpoint è l'incrocio con la linea d'asse V.
 * **Ponti:** nessuna sezione cade dentro un ponte. La B16250 è 20 m a valle del Ponte Bordignon e la B33150 9 m a valle del Ponte Filippini.
 
@@ -205,7 +205,7 @@ Restano negli originali; in `regioni_ponti_50m` i fid 65, 135 e 58 non ci sono.
 1. **Mesh e modello:**
    * rigenerare la mesh e controllarla con `check_mesh.py`;
    * aggiornare `STRINGDEF` con i 738 nomi attuali;
-   * verificare come BASEmesh e BASEMENT trattano la B16550, che coincide con `idrometro_Borgo`.
+   * verificare come BASEmesh e BASEMENT trattano la B16550, sovrapposta a `idrometro_Borgo` per tutta la lunghezza della nodestring.
 2. **B16450:** il suo estremo destro va 1.3 m oltre il muro 893 (è così fin dall'inizio); la nodestring `edificio_paratoie_borgo` parte dal punto in cui la sezione incontra il muro. Da decidere se accorciare la sezione al muro.
 3. **Breakline che non coincidono più con una sezione:** la 1225 e la striscia della sorgente 987/988.
 
@@ -242,7 +242,6 @@ Accettate dall'utente il 24 novembre 2026, dopo le ultime modifiche a mano. Sono
 | B02250–B02300 | curva di quasi 90° dopo l'unione dei rami, 42.47 m in linea retta |
 | B15900–B15950, B15950–B16000 | 50.52 e 50.50 m: sezioni modificate a mano |
 | B16050–B16100 | 49.13 m in linea retta: sezioni di Borgo modificate a mano |
-| B16300–B16350 | 50.504 m, tra i muri di Borgo |
 | B16400–B16450, B16450–B16500 | 47.1 e 53.6 m: B16450 posata a mano tra i muri di Borgo |
 | B16600–B16650 | 50.502 m: B16600 modificata a mano |
 | B16850–B16900 | 50.62 m lungo la linea d'asse: B16850 allargata a mano (eccezione del 26 novembre 2026) |
