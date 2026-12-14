@@ -885,3 +885,10 @@ L'utente ha sistemato a mano `idrometro_Borgo` e la B16550: ora la nodestring st
 4. Tabella delle sezioni e analisi del passo rigenerate: 23 coppie escluse; dx_dev_abs 0.183 con tutte le coppie (B02250–B02300), 0.085 senza eccezioni (B18750–B18800).
 
 I layer sono pronti per la mesh.
+
+## 14 dicembre 2026: un solo backup dei layer
+
+Su richiesta dell'utente, per ridurre la confusione:
+
+1. **Backup dello stato attuale** con tag `20261214`: `bankpoints_50m`, `boundary_50m`, `breaklines_50m`, `centerline_50m`, `centerpoints_50m`, `regioni_ponti_50m`, `punti_quote_fisse`, `quote_fisse`. Ogni copia ha lo stesso SHA-256 dell'originale e `PRAGMA integrity_check` = ok. Nessun file `-wal` presente al momento della copia.
+2. **Backup precedenti cancellati:** 67 file `*_backup_*.gpkg`, dal 17 novembre al 1° dicembre 2026. Erano tutti nella storia di git, da cui si possono recuperare. I tag citati nelle voci precedenti di questo registro si riferiscono a quei file.
