@@ -29,6 +29,16 @@
     "bankpoints": "bankpoints_50m",
     "sections_csv": "docs/Brenta_sections_50m_mesh10.csv"
   },
+  "extra_lines": [
+    {
+      "layer": "quote_fisse",
+      "fids": [
+        29,
+        32
+      ]
+    }
+  ],
+  "_comment_extra_lines": "constraint lines also given to BASEmesh (quote_fisse, fixed-elevation lines): they split faces, so the region checks include them. Only fids 29 and 32: the other quote_fisse features are copies of wall breaklines within 1 mm (user, 2026-12-14)",
   "fields": {
     "boundary": {
       "id": "id",
@@ -173,6 +183,17 @@
   "sections": {
     "spacing": 50.0,
     "tol": 0.5,
+    "zones": [
+      {
+        "reach": "B",
+        "from": 16150,
+        "to": 16750,
+        "spacing": 20.0,
+        "tol": 0.2,
+        "reason": "Borgo: Froude changes often, the 1D needs denser sections (user request 2026-12-14); B16150, B16550 (idrometro_Borgo) and B16750 kept",
+        "date": "2026-12-14"
+      }
+    ],
     "digits": 5,
     "name_pattern": "^[VB]\\d{5}$",
     "first_fid": 64,
@@ -229,12 +250,22 @@
     "noise": 1e-06
   },
   "exceptions": {
-    "_comment": "accepted by the user on 2026-11-24 after the manual edits (current state, two reaches V and B)",
+    "_comment": "accepted by the user on 2026-11-24 after the manual edits, updated on 2026-12-14 (Borgo at 20 m)",
     "near_node": [
       {
         "section": "B08900",
         "reason": "near vertices 649/650 (1.05, 0.89 m): moving them sweeps a region point or makes a 7.3 deg angle; accepted by the user",
         "date": "2026-11-24"
+      },
+      {
+        "section": "B16390",
+        "reason": "vertex of breakline 914 at 0.77 m, also a vertex of nodestring edificio_borgo_sx_2, and vertex of the locked wall line 893 at 1.08 m (cannot move); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "section": "B16470",
+        "reason": "two vertices of pier outline 1073 (1.28, 1.73 m): moving them comes too close to region points; the section crosses the piers on request; accepted by the user",
+        "date": "2026-12-14"
       }
     ],
     "locked_line": [
@@ -244,24 +275,64 @@
         "date": "2026-11-24"
       },
       {
+        "section": "B16190",
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "section": "B16230",
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
         "section": "B16250",
-        "reason": "near vertex (1.05 m, shared with the new wall 1463) on a locked wall line at Borgo",
-        "date": "2026-11-24"
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "section": "B16290",
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "section": "B16310",
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "section": "B16330",
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "section": "B16430",
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
       },
       {
         "section": "B16450",
-        "reason": "near vertex (0.87 m, two crossings) on a locked wall line at Borgo",
-        "date": "2026-11-24"
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
       },
       {
-        "section": "B16600",
-        "reason": "near vertex (1.26 m) on a locked wall line at Borgo",
-        "date": "2026-11-24"
+        "section": "B16570",
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "section": "B16590",
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
       },
       {
         "section": "B16650",
-        "reason": "near vertex (1.42 m) on a locked wall line at Borgo",
-        "date": "2026-11-24"
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "section": "B16670",
+        "reason": "near vertex on a locked wall line at Borgo (20 m sections, 2026-12-14); accepted by the user",
+        "date": "2026-12-14"
       }
     ],
     "spacing": [
@@ -347,30 +418,6 @@
       },
       {
         "pair": [
-          "B16400",
-          "B16450"
-        ],
-        "reason": "47.1 m: B16450 placed by hand between the Borgo walls",
-        "date": "2026-11-24"
-      },
-      {
-        "pair": [
-          "B16450",
-          "B16500"
-        ],
-        "reason": "53.6 m: B16450 placed by hand between the Borgo walls",
-        "date": "2026-11-24"
-      },
-      {
-        "pair": [
-          "B16600",
-          "B16650"
-        ],
-        "reason": "50.502 m: B16600 edited by hand",
-        "date": "2026-11-24"
-      },
-      {
-        "pair": [
           "B17050",
           "B17100"
         ],
@@ -392,6 +439,46 @@
         ],
         "reason": "50.62 m along the centerline: B16850 widened by hand",
         "date": "2026-11-26"
+      },
+      {
+        "pair": [
+          "B16390",
+          "B16410"
+        ],
+        "reason": "20.33 m: sections edited/added by hand at Borgo (20 m zone); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "pair": [
+          "B16410",
+          "B16430"
+        ],
+        "reason": "20.55 m: sections edited/added by hand at Borgo (20 m zone); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "pair": [
+          "B16430",
+          "B16450"
+        ],
+        "reason": "18.3 m: sections edited/added by hand at Borgo (20 m zone); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "pair": [
+          "B16450",
+          "B16470"
+        ],
+        "reason": "21.89 m along the centerline, 21.59 m straight: B16450 and B16470 edited by hand at Borgo (20 m zone); accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "pair": [
+          "B16470",
+          "B16490"
+        ],
+        "reason": "19.78 m straight: B16470 edited by hand at Borgo (20 m zone); accepted by the user",
+        "date": "2026-12-14"
       }
     ],
     "angle": [
@@ -417,6 +504,16 @@
         "section": "B16100",
         "reason": "Drawn by hand with 3 vertices; accepted by the user",
         "date": "2026-11-24"
+      },
+      {
+        "section": "B16390",
+        "reason": "Drawn by hand with 3 vertices at Borgo; accepted by the user",
+        "date": "2026-12-14"
+      },
+      {
+        "section": "B16430",
+        "reason": "Drawn by hand with 3 vertices at Borgo; accepted by the user",
+        "date": "2026-12-14"
       }
     ]
   },

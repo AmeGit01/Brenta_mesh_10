@@ -32,7 +32,7 @@ def lines(s):
         out += [LineString(np.asarray(shapely.get_coordinates(p))) for p in shapely.get_parts(g)]
     return out
 # all breaklines + boundary lines; unary_union nodes the lines at their intersections; polygonize builds the faces they enclose
-L = lines(b) + lines(bd)
+L = lines(b) + lines(bd) + (cfg.extra_lines() if W == 'out' else [])   # extra constraint lines (cfg extra_lines) with the derived layers
 u = unary_union(L)
 faces = list(polygonize(u))
 print('exact', 'faces', len(faces))

@@ -210,3 +210,17 @@ Script della skill con `docs/rcs_config_brenta_vb.json`, poi gli script di anali
 | 1 | `fix_manual.py`, `sync_cp_bp.py`, `write3.py` (con `reg_drop`) | vertici a pochi mm sugli incroci, bankpoint e centerpoint di B00150, B01150, B01900, B02000, punti doppi dopo la rimozione di `check_portata_1/2` | backup `20261124i` |
 | 2 | `verify3.py`, `verify3_dtm.py`, `check_regions.py` | verifiche con tutte le eccezioni registrate in `docs/rcs_config_brenta_vb.json` | stampa |
 | 3 | `sections_csv.py`, `dx_dev.py`, `dx_dev_fig.py` | tabella delle sezioni e analisi del passo con le eccezioni | `docs/Brenta_sections_50m_mesh10.csv`, `docs/Brenta_dx_dev_50m.csv`, `docs/figures/fig0*.png` |
+
+## Undicesimo passo (14 dicembre 2026): sezioni di Borgo ogni 20 m
+
+| # | Script | Cosa fa | Produce |
+|---|---|---|---|
+| 1 | [`borgo20.py`](borgo20.md) `prep`, `assemble`; `regions2.py` della skill; `borgo20.py regions` | 25 sezioni nuove tra B16150 e B16750 (passo 20 ± 0.2 m), con i punti regione delle facce nuove | `work/borgo_payload.json` |
+| 2 | `write3.py` | scrittura (la prima prova, con la B16550 tolta per errore, è stata annullata ricopiando il backup `20261214b`) | backup `20261214b` (stato prima del passo), `20261214c` |
+| 3 | `snap_near_nodes.py`, `write3.py` | 3 vertici delle breakline 894 e 895 spostati sugli incroci | backup `20261214d` |
+| 4 | `common.py`, `verify3.py` della skill | zone di passo (`sections.zones`): passo e nomi propri per un tratto di ramo | |
+| 5 | `sync_cp_bp.py`, `fix_manual.py`, `check_regions.py`, `check_angles.py`, `verify3_dtm.py`, `verify3.py` | verifiche | stampa |
+| 6 | `sections_csv.py` | tabella delle sezioni | `docs/Brenta_sections_50m_mesh10.csv` |
+| 7 | `borgo20.py prep only=… allow_clear=… allow_hole=…`, `insert`, `regions changed=…`; `regions2.py`; `write3.py` | B16230 e B16470 aggiunte; B16450 dell'utente inserita; punti regione | backup `20261214e` |
+| 8 | `sync_cp_bp.py`, `write3.py` | centerpoint e bankpoint di B16390, B16410, B16430 modificate a mano | backup `20261214f` |
+| 9 | `write3.py` (chiave `bd`), `sync_cp_bp.py` | estremo sinistro della B16430 riportato sull'incrocio con `edificio_borgo_sx_2` (sporgeva di 0.5 mm) | backup `20261214g`, `20261214h` |

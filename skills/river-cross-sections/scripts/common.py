@@ -54,6 +54,25 @@ class Config:
         group = self.raw['inputs'] if which == 'in' else self.raw['outputs']
         return os.path.join(self.dir('layers'), group[key] + '.gpkg')
 
+    def extra_lines(self):
+        """Extra constraint lines that BASEmesh also receives (cfg 'extra_lines': list of layer names in the layers folder, or of
+        {layer, fids} to take only some features, e.g. fixed-elevation lines). They split faces exactly like breaklines, so the region graph must include them. Returns a list of
+        2D LineStrings (multi-parts exploded, empty geometries skipped)."""
+        import geopandas as gpd, shapely
+        from shapely.geometry import LineString
+        out = []
+        for item in self.raw.get('extra_lines', []):
+            # item = layer name, or {"layer": name, "fids": [...]} to take only some features (e.g. those not already copied
+            # on the breaklines: exact copies add only sub-millimetre slivers to the graph)
+            name, fids = (item, None) if isinstance(item, str) else (item['layer'], set(item.get('fids') or []) or None)
+            df = gpd.read_file(os.path.join(self.dir('layers'), name + '.gpkg'), fid_as_index=True)
+            for f, g in df.geometry.items():
+                if g is None or g.is_empty or (fids is not None and int(f) not in fids): continue
+                for part in shapely.get_parts(g):
+                    c = shapely.get_coordinates(part)[:, :2]
+                    if len(c) >= 2: out.append(LineString(c))
+        return out
+
     def layer_name(self, which, key):
         group = self.raw['inputs'] if which == 'in' else self.raw['outputs']
         return group[key]
@@ -90,6 +109,33 @@ class Config:
 
     def section_name(self, code, number):
         return f"{code}{number:0{self.raw['sections']['digits']}d}"
+
+    def section_number(self, name):
+        """Number of a section name (the digits after the reach code)."""
+        return int(name[-self.raw['sections']['digits']:])
+
+    def zones(self):
+        """Spacing zones (sections.zones): stretches of a reach with their own spacing/tol, e.g. a denser stretch
+        [{"reach": "B", "from": 16150, "to": 16750, "spacing": 20, "tol": 0.2}] (from/to = section numbers, both included)."""
+        return self.raw['sections'].get('zones', [])
+
+    def spacing_of(self, a, b):
+        """(spacing, tol) required between the consecutive sections a and b of one reach: those of the zone that contains both
+        numbers, else the global sections.spacing/tol."""
+        r, na, nb = self.reach_of(a), self.section_number(a), self.section_number(b)
+        for z in self.zones():
+            if z['reach'] == r and z['from'] <= min(na, nb) and max(na, nb) <= z['to']:
+                return float(z['spacing']), float(z['tol'])
+        return float(self.raw['sections']['spacing']), float(self.raw['sections']['tol'])
+
+    def name_step(self, name):
+        """Increment of the section number after `name`: the zone spacing if a zone covers [number, number + step), else the
+        global spacing."""
+        r, n = self.reach_of(name), self.section_number(name)
+        for z in self.zones():
+            if z['reach'] == r and z['from'] <= n < z['to']:
+                return int(round(z['spacing']))
+        return int(round(self.raw['sections']['spacing']))
 
     # ---- face classes (from the region-point names)
     def face_class(self, name):

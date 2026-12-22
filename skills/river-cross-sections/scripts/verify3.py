@@ -5,7 +5,7 @@
 #          (E) spacing and the near-node rule compared with the exception lists; (F) crossings; (G) region points (one per face, attributes,
 #          originals, clearance); (H) GeoPackage integrity; (I) angle rule.
 # Inputs : config keys: outputs.* (the six derived layers), inputs.regions/breaklines/boundary (originals), fields.*, bankpoint_values,
-#          sections.* (name_pattern, digits, spacing, tol, first_fid, first_id), reaches[*] (code, first_number, chainage),
+#          sections.* (name_pattern, digits, spacing, tol, zones, first_fid, first_id), reaches[*] (code, first_number, chainage),
 #          nodestrings.count, exceptions.* (via cfg.exc_near_node/exc_wall/exc_spacing/exc_vertices), locked.* (via cfg.locked_lines(): work/<lines_file>),
 #          originals.*, rules.near_node.radius, rules.min_angle_deg, exceptions.angle (check (I), see check_angles.py), rules.regions.clearance, project.crs,
 #          params.verify3 {kinds, kind_max, kind_wall, prom_min, notes{multi,null,moved}}; for reaches with chainage mode
@@ -58,11 +58,19 @@ sec = bd[[issec(n) for n in bd['name']]]; oth = bd[[not issec(n) for n in bd['na
 # ---- (A) boundary
 out(f'counts: breaklines {len(bl)}, boundary {len(bd)} ({len(oth)} nodestrings + {len(sec)} sections), regioni {len(rg)}, centerpoints {len(cp)}, bankpoints {len(bp)}, centerline {len(cl)}',
     len(oth) == cfg['nodestrings']['count'] and len(sec) == len(cp) and len(bp) == 2 * len(sec) and len(cl) == len(REACHES))
-ok = True; order = []
+ok = True; order = []; badn = []
+EXCD0 = cfg.exc_spacing()
 for r in REACHES:
     n = [x for x in sec['name'] if cfg.reach_of(x) == r['code']]; v = [int(x[len(r['code']):]) for x in n]
-    st = r['first_number']; ok &= v == list(range(st, st + STEP * len(v), STEP)); order += n
-out(f'section names: per reach consecutive multiples of {STEP}, in reach order {", ".join(CODES)}, unique', ok and list(sec['name']) == order and sec['name'].is_unique)
+    ok &= bool(v) and v[0] == r['first_number']; order += n
+    for a, b, va, vb in zip(n[:-1], n[1:], v[:-1], v[1:]):
+        st = cfg.name_step(a)
+        # the next name is number + step (step of the spacing zone, sections.zones, or the global one); a larger gap (a multiple
+        # of the step) is allowed only for a pair listed in exceptions.spacing (a station left out, e.g. at a bridge)
+        if not (vb - va == st or ((a, b) in EXCD0 and vb > va and (vb - va) % st == 0)): badn.append((a, b))
+ok &= not badn
+out(f'section names: per reach consecutive (step {STEP}, or the step of the spacing zones {[(z["reach"], z["from"], z["to"], z["spacing"]) for z in cfg.zones()]}; '
+    f'gaps only at spacing exceptions), in reach order {", ".join(CODES)}, unique; wrong pairs {badn}', ok and list(sec['name']) == order and sec['name'].is_unique)
 F0, I0 = SC['first_fid'], SC['first_id']; ns = len(sec)
 out(f'boundary: names unique {bd["name"].is_unique}, ids unique {bd["id"].is_unique}, no null id/name {bool(bd["id"].notna().all() and bd["name"].notna().all())}; section fid {F0}.. and id {I0}.. consecutive {list(sec.index) == list(range(F0, F0 + ns)) and list(sec["id"]) == list(range(I0, I0 + ns))}',
     bd['name'].is_unique and bd['id'].is_unique and list(sec.index) == list(range(F0, F0 + ns)) and list(sec['id']) == list(range(I0, I0 + ns)))
@@ -140,11 +148,12 @@ out(f'bankpoints {MANUAL}: ' + str(sorted(n for n, r in B.items() if r.kind == M
 Pc = {n: co(C[n].geometry)[0] for n in order}; ds = []; ch = []
 for a, b in zip(order[:-1], order[1:]):
     if cfg.reach_of(a) != cfg.reach_of(b): continue
-    d = C[b].s - C[a].s; c = float(np.hypot(*(Pc[a] - Pc[b])))
-    if not SP - TOL - 1e-6 <= d <= SP + TOL + 1e-6: ds.append((a, b, round(d, 3)))
-    if not SP - TOL - 1e-6 <= c <= SP + TOL + 1e-6: ch.append((a, b, round(c, 3)))
-out(f'spacing along the centerline out of {SP:g}+-{TOL:g} m (tolerance 1e-6 m): {ds}')
-out(f'straight distance out of {SP:g}+-{TOL:g} m (tolerance 1e-6 m): {ch}')
+    d = C[b].s - C[a].s; c = float(np.hypot(*(Pc[a] - Pc[b]))); sp, tl = cfg.spacing_of(a, b)   # zone spacing or global
+    if not sp - tl - 1e-6 <= d <= sp + tl + 1e-6: ds.append((a, b, round(d, 3)))
+    if not sp - tl - 1e-6 <= c <= sp + tl + 1e-6: ch.append((a, b, round(c, 3)))
+ZS = ''.join(f', zone {z["reach"]}{z["from"]}-{z["to"]} {z["spacing"]:g}+-{z["tol"]:g}' for z in cfg.zones())
+out(f'spacing along the centerline out of {SP:g}+-{TOL:g} m{ZS} (tolerance 1e-6 m): {ds}')
+out(f'straight distance out of {SP:g}+-{TOL:g} m{ZS} (tolerance 1e-6 m): {ch}')
 out('spacing anomalies are exactly the listed exceptions ' + str(sorted(EXCD)), {(a, b) for a, b, _ in ds + ch} == EXCD)
 F = {f: co(g)[:, :2] for f, g in bl.geometry.items() if g is not None and not g.is_empty}; keys = list(F); ln = [LineString(F[f]) for f in keys]; TB = shapely.STRtree(ln)
 vt = np.vstack(list(F.values())); kd = cKDTree(vt); viol = []; ncr = 0; nl = collections.Counter(); SL = [LineString(co(g)) for g in sec.geometry]; per = {}
@@ -176,7 +185,8 @@ def kind(i, j):
 x2 = [(oth['name'].iloc[i], sec['name'].iloc[j], kind(i, j)) for i, j in zip(a2, b2)]
 out(f'section-section crossings {x1}; section-nodestring contacts {sorted(x2, key=lambda x: x[1])}; real crossings {[x for x in x2 if x[2] == "cross"]}', not x1 and not [x for x in x2 if x[2] == 'cross'])
 # ---- (G) region points
-U = unary_union(ln + NL + SL); fc = list(polygonize(U)); TF = shapely.STRtree(fc); g = rg[rg.geometry.notna()]; cnt = collections.Counter(); fof = {}
+# extra_lines (cfg): constraint lines also given to BASEmesh, they split faces like breaklines
+U = unary_union(ln + NL + SL + cfg.extra_lines()); fc = list(polygonize(U)); TF = shapely.STRtree(fc); g = rg[rg.geometry.notna()]; cnt = collections.Counter(); fof = {}
 for p, f in zip(*TF.query(g.geometry.values, predicate='within')): cnt[int(f)] += 1; fof[g.index[p]] = int(f)
 multi = [sorted(i for i, f in fof.items() if f == j) for j, c in cnt.items() if c > 1]; empty = [i for i in range(len(fc)) if cnt[i] == 0]; outside = [i for i in g.index if i not in fof]
 nt = lambda key, sep: sep + NOTE[key] if key in NOTE else ''

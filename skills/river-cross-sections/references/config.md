@@ -51,6 +51,8 @@ One file per case, in the working folder. Paths are relative to that folder.
 | Key | Content |
 |---|---|
 | `sections.spacing`, `.tol` | Target spacing and tolerance (dx_c ± tol). |
+| `extra_lines[]` | Optional constraint lines that BASEmesh also receives (e.g. fixed-elevation lines): a layer name, or `{layer, fids}` to take only some features. They split faces like breaklines, so `graph.py --layers out`, `regions2.py`, `check_regions.py` and `verify3.py` add them to the planar graph (`cfg.extra_lines()`). List only the features that are not exact copies of breaklines: copies within 1 mm only add sub-millimetre slivers. |
+| `sections.zones[]` | Optional spacing zones: `{reach, from, to, spacing, tol, reason, date}` (from/to = section numbers, both included). Inside a zone the consecutive sections must be `spacing ± tol` apart and their numbers grow by `spacing` (e.g. a denser 20 m stretch). A larger number gap is accepted only for a pair listed in `exceptions.spacing`. Read by `verify3.py` (via `cfg.spacing_of`, `cfg.name_step`); the placement scripts (`dp.py`, `assemble.py`) do not use zones, so a zone is built by a project script. |
 | `sections.digits`, `.name_pattern` | Digits of the section number; regex that recognises a section name (e.g. `^[NVB]\d{5}$`). |
 | `sections.first_fid`, `.first_id` | fid and id of the first section in the nodestring layer. The others follow in reach order. |
 | `centerlines[]` | One entry per line: `name`; `from` and `to` (a nodestring name, `[x, y]`, or for `to` also `join:<other line>`); `waypoints` (names or `[x, y]`, to force a branch); `cost` (`centre` = stay in the middle of the bed, `length` = shortest); `join_point` (optional end point when joining). |

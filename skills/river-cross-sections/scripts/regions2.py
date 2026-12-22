@@ -34,7 +34,7 @@ secs = json.load(open(cfg.work('secs_new.json'))); bd = gpd.read_file(cfg.layer(
 # NS = non-section nodestrings
 NS = [LineString(shapely.get_coordinates(g)) for n, g in zip(bd[cfg.f('boundary', 'name')], bd.geometry) if not cfg.is_section(n)]
 # L = all lines; U = their union; fc = faces of the planar graph (polygonize); A = areas
-L = [LineString(c) for c in F.values()] + NS + [LineString(s['coords']) for s in secs]
+L = [LineString(c) for c in F.values()] + NS + [LineString(s['coords']) for s in secs] + cfg.extra_lines()   # + cfg extra_lines
 U = unary_union(L); fc = list(polygonize(U)); A = np.array([f.area for f in fc]); print('faces', len(fc), 'area<1 m2', int((A < 1).sum()), sorted(A)[:5])
 # r = current region points (out), r0 = original ones (in)
 r = geom.read(cfg.layer('out', 'regions')); r0 = geom.read(cfg.layer('in', 'regions'))

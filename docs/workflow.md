@@ -892,3 +892,113 @@ Su richiesta dell'utente, per ridurre la confusione:
 
 1. **Backup dello stato attuale** con tag `20261214`: `bankpoints_50m`, `boundary_50m`, `breaklines_50m`, `centerline_50m`, `centerpoints_50m`, `regioni_ponti_50m`, `punti_quote_fisse`, `quote_fisse`. Ogni copia ha lo stesso SHA-256 dell'originale e `PRAGMA integrity_check` = ok. Nessun file `-wal` presente al momento della copia.
 2. **Backup precedenti cancellati:** 67 file `*_backup_*.gpkg`, dal 17 novembre al 1° dicembre 2026. Erano tutti nella storia di git, da cui si possono recuperare. I tag citati nelle voci precedenti di questo registro si riferiscono a quei file.
+
+## 14 dicembre 2026: sezioni di Borgo ogni 20 m
+
+Richiesta dell'utente: a Borgo il numero di Froude cambia spesso e il modello 1D, con sezioni ogni 50 m, non riproduce il 2D. Fra la B16150 e la B16750 le sezioni vanno messe ogni **20 ± 0.2 m**, con nomi B16150, B16170, B16190, …, e deve restare una sezione sull'idrometro di Borgo. Nuovo script [`scripts/borgo20.py`](scripts/borgo20.md).
+
+1. **Sezioni fisse:** B16150, **B16550** (contiene `idrometro_Borgo`) e B16750. Fra B16150 e B16550 ci sono 20 intervalli di 20.146 m; fra B16550 e B16750 ci sono 10 intervalli di 20.181 m. L'idrometro resta quindi sulla B16550.
+2. **Stazioni saltate (3):**
+   * **B16230** (s 16333.36): cade 0.9 m a valle dell'impalcato del Ponte Bordignon (s 16328.0–16332.5), dentro la zona `keep_clear` (da 5 m a monte a 20 m a valle del ponte). Con un passo di 20 ± 0.2 m e la B16150 fissa, quella stazione cade comunque fra 16332.5 e 16333.6.
+   * **B16450 e B16470** (s 16554.96 e 16575.11): attraverserebbero le pile dell'edificio delle paratoie (punti 61 e 62, `buco` = 1, s 16552–16589). Una sezione non può attraversare un buco della mesh.
+
+   Ne risultano due intervalli lunghi: B16210–B16250 (40.29 m) e B16430–B16490 (60.44 m).
+3. **Estremi delle sezioni:** seguono la regola delle sezioni di Borgo disegnate a mano dall'utente, controllata sulle vecchie: la sezione attraversa il muro e finisce sulla sua linea esterna, oppure finisce sulla nodestring dell'edificio. Dove non ci sono né muri né edifici, l'estremo è interpolato fra le sezioni disegnate a mano. Il metodo automatico della skill (`next_bed`, `obst`, `bank`), provato sulle vecchie stazioni, si fermava 0.5 m prima dei muri e, a valle della B16650, dava sezioni larghe fino a 16 m dove l'utente le aveva ridotte a 10 m. Per questo non è stato usato. Risultato: 23 estremi `muro`, 11 `nodestring`, 16 `manuale` (`regola` `interp_borgo20`).
+4. **Punti regione:** 7 tolti (975 e sei pezzi di muro, 1058–1068) e 39 nuovi (`muro`, `bed_borgo`, `sponda_antro`, `bed`), solo nelle facce toccate dalle sezioni. Il suggerimento di `regions2` di togliere il punto 49 (`bed`) non dipende da questo lavoro ed è stato lasciato stare.
+5. **Scrittura:**
+   * il primo tentativo (backup `20261214b`) aveva tolto per errore anche la B16550: i 5 layer sono stati ricopiati dal backup, verificati byte per byte, e lo script corretto;
+   * scrittura buona con backup `20261214c` (sezioni, punti regione, linee d'asse, centerpoint, bankpoint);
+   * poi `snap_near_nodes.py` ha spostato 3 vertici sugli incroci, sulle breakline 894 (B16510, 0.15 m) e 895 (B16630, 1.10 m; B16650, 0.09 m): backup `20261214d`.
+   * Il backup `20261214b` è lo stato prima di questo passo.
+6. **Skill:** nuova chiave `sections.zones` nella configurazione, con passo, tolleranza e nomi propri per un tratto di ramo. `common.py` ha i nuovi metodi `zones`, `spacing_of`, `name_step` e `section_number`. `verify3.py` controlla passo e nomi per zona; un salto di nome è ammesso solo per una coppia elencata in `exceptions.spacing`. Configurazione del progetto: zona B 16150–16750, 20 ± 0.2 m.
+7. **Tabella delle sezioni** rigenerata: 753 righe.
+
+### Verifiche (file riletti dal disco)
+
+1. `sync_cp_bp.py`: 0 cambiamenti. `verify3_dtm.py`: 1506 bankpoint, tutte le quote uguali alla cella del DTM.
+2. `check_regions.py`: 949 facce; nessuna senza punto e nessuna con due punti.
+3. `check_angles.py`: nessun angolo nuovo sotto i 30°.
+4. `verify3.py`: nessun incrocio fra sezioni e fra sezioni e nodestring. Le sezioni che finiscono sugli edifici risultano come `section end on nodestring`. Restano da approvare (**in attesa dell'utente**):
+   * **passo e nomi:** coppie B16210–B16250 e B16430–B16490 (stazioni saltate);
+   * **nodi vicini su linee bloccate dei muri:** B16190 (2 incroci), B16250, B16290, B16310, B16330 (2), B16390, B16430, B16570, B16590, B16650, B16670, da 0.47 a 1.94 m. Undici sono incroci interni con la linea al piede del muro, quindi non si risolvono spostando l'estremo della sezione.
+   * **eccezioni scadute**, perché le sezioni non esistono più: passo B16400–B16450, B16450–B16500, B16600–B16650; nodi vicini B16450, B16600. Le eccezioni B16250 e B16650 si riferivano alle vecchie geometrie.
+5. Analisi del passo (`dx_dev`) **non** aggiornata: va adattata al passo misto e attende il via dell'utente.
+
+## 14 dicembre 2026, sera: Borgo completata dopo le modifiche dell'utente
+
+Indicazioni dell'utente:
+* mettere la sezione del ponte dove cade, purché non finisca nel buco;
+* B16390, B16410 e B16430 modificate a mano;
+* B16450 aggiunta a mano;
+* mettere la B16470 anche se attraversa le pile;
+* intervalli fuori tolleranza accettati;
+* analisi statistica da non aggiornare per ora.
+
+1. **B16230 e B16470** calcolate con `borgo20.py` (nuove opzioni `only`, `allow_clear`, `allow_hole`):
+   * B16230 (s 16333.36): fra i muri 1463 e 1462, a 0.50 m da `Ponte_Bordignon_valle`; non tocca l'impalcato.
+   * B16470 (s 16575.11): attraversa le due pile e va dal muro 1070 a `edificio_paratoie_borgo`. La regola degli estremi prima scambiava la pila per un muro; ora i buchi vengono attraversati.
+2. **Inserimento** (`borgo20.py insert`): la B16450 dell'utente (fid 816, id vuoto) e le due nuove sono state messe in ordine di progressiva. La B16450 ha centro all'incrocio con la linea d'asse (s 16553.52); i suoi bankpoint: sx `manuale` (11.20 m), dx `nodestring` `edificio_paratoie_borgo` (10.99 m).
+3. **Punti regione:**
+   * tolti 1051 e 1053 (`muro`), aggiunti 13: `bed_borgo`, `muro`, `pilone-borgo` con `buco` = 1 nei due pezzi di pila tagliati dalla B16470;
+   * due pezzi di muro sotto il ponte, tagliati dalla B16230 (1.2 e 36.4 m²), non erano stati riempiti da `regions2`: punti `muro` (materiale 11, area massima 2.0) messi a mano nel punto più interno della faccia.
+   * Fra B16390 e B16430 nessuna faccia di muro è rimasta senza punto.
+
+   Scrittura con backup `20261214e`.
+4. **Sezioni modificate a mano** (`sync_cp_bp.py`): centerpoint di B16390 (−0.18 m) e B16430 (+0.40 m); bankpoint B16390 sx e dx, B16410 dx e B16430 dx diventano `manuale`. Backup `20261214f`.
+5. **B16430:** l'estremo sinistro sporgeva di 0.5 mm oltre `edificio_borgo_sx_2` e la breakline 915 (incrocio vero per `verify3`). Il vertice è stato riportato sull'incrocio, backup `20261214g`; poi il bankpoint è stato riallineato, backup `20261214h`.
+
+### Verifiche (file riletti dal disco)
+
+1. `sync_cp_bp.py`: 0 cambiamenti. `verify3_dtm.py`: 1512 bankpoint, quote uguali al DTM.
+2. `check_regions.py`: 960 facce; nessuna senza punto e nessuna con due punti. Con le coordinate arrotondate a 10 mm compare una faccia di 0.001 m² dove la B16450 passa per un vertice del contorno di una pila (breakline 1073); nessun punto cambia faccia.
+3. `check_angles.py`: nessun angolo nuovo sotto i 30°. `verify3.py`: nessun incrocio vero fra sezioni e nodestring.
+4. **In attesa dell'utente (eccezioni):**
+   * **vertici:** B16390 e B16430 hanno 3 vertici (disegnate così);
+   * **passo:** B16390–B16410 (20.33 m), B16410–B16430 (20.55), B16430–B16450 (18.30), B16450–B16470 (21.59);
+   * **nodi vicini, linee dei muri bloccate:** B16190 (2), B16230 (3: 0.50, 0.50, 1.25 m), B16250, B16290, B16310, B16330 (2), B16390, B16430, B16450, B16570, B16590, B16650, B16670;
+   * **nodi vicini, altri:**
+     * B16390: vertice della breakline 914 a 0.77 m, che è anche vertice di una nodestring;
+     * B16470: due vertici del contorno della pila 1073 (1.28 e 1.73 m), non spostabili per i punti regione vicini;
+   * **scadute:** passo B16400–B16450, B16450–B16500, B16600–B16650; nodi vicini B16600. B16450 resta, con la nuova geometria.
+5. Tabella delle sezioni rigenerata: 756 righe. Analisi statistica non aggiornata, come richiesto.
+
+## 14 dicembre 2026, sera: eccezioni di Borgo registrate, backup `c` cancellati
+
+Con il consenso dell'utente:
+
+1. **Eccezioni registrate** in `docs/rcs_config_brenta_vb.json`, tabella in §14 bis delle regole:
+   * vertici: B16390, B16430;
+   * passo: B16390–B16410, B16410–B16430, B16430–B16450, B16450–B16470;
+   * nodi vicini su linee bloccate dei muri: B16190, B16230, B16250, B16290, B16310, B16330, B16390, B16430, B16450, B16570, B16590, B16650, B16670 (resta B15950);
+   * altri nodi vicini: B16390 (breakline 914), B16470 (contorno della pila 1073).
+2. **Eccezioni scadute tolte:** passo B16400–B16450, B16450–B16500, B16600–B16650; nodi vicini B16600.
+3. **Backup cancellati:** i 5 file `*_backup_20261214c.gpkg`, identici ai `20261214b`.
+4. `verify3.py`: restano solo gli avvisi noti, cioè fid 22 della V00000, attributi del punto 30, combinazioni di attributi e punti originali 41 e 47.
+
+## 14 dicembre 2026, sera: B16470 modificata dall'utente
+
+1. **B16470** (modificata a mano): centerpoint spostato di 0.30 m; bankpoint sx (9.66 m) e dx (15.84 m) diventano `manuale`. Backup `20261214i`. La sezione aveva z diversa da 0: `fix_manual.py` l'ha azzerata, backup `20261214j`.
+2. **Eccezioni:**
+   * nuova coppia di passo B16470–B16490 (19.78 m in linea retta); aggiornata la B16450–B16470 (21.89 m);
+   * la B16390 era sia fra i nodi vicini sia fra le linee dei muri. `verify3` esclude tutti gli incroci di una sezione già presente fra i nodi vicini, quindi ora la B16390 resta solo lì, con un motivo che comprende anche il vertice del muro 893 a 1.08 m.
+3. **Punti regione del muro a destra di B16390, B16410, B16430** (segnalati mancanti dall'utente): nei layer derivati e negli originali non c'è nessuna linea oltre la breakline 893 in quel tratto. Le estremità destre delle tre sezioni (da 1.3 a 1.8 m oltre la 893) finiscono dentro la faccia `sponda_antro` (punto 85, 21 455 m²). `check_regions` non trova facce senza punto. Si chiede all'utente quale muro intende.
+4. Verifiche: `sync_cp_bp` 0 cambiamenti, `verify3_dtm` OK, `check_regions` OK, `check_angles` OK, `verify3` solo avvisi noti. Tabella delle sezioni rigenerata.
+
+## 14 dicembre 2026, sera: muro delimitato da `quote_fisse`, convenzioni dei bankpoint
+
+1. **Il muro a destra di B16390–B16430** è delimitato dall'anello 29 di `quote_fisse`, non da breakline (indicazione dell'utente). Le tre sezioni lo dividono in due facce, di 30.2 e 30.5 m²: punti `muro` (materiale 11, area massima 2.0) al centro del cerchio inscritto, fid 1122 e 1123, backup `20261214k`. Mancavano anche prima di oggi.
+2. **Skill:** nuova chiave `extra_lines` nella configurazione, con le linee che BASEmesh riceve oltre a breakline e nodestring. `common.extra_lines()` le legge; le usano `graph.py --layers out`, `regions2.py`, `check_regions.py` e `verify3.py`. Configurazione del progetto: `quote_fisse` limitato agli anelli 29 e 32, perché gli altri coincidono con le breakline entro 1 mm e con loro il grafo mostrava 20 schegge sotto il millimetro e un falso accorpamento di facce (punti 86 e 1065).
+3. **Anello 32** (sotto il Ponte Bordignon): corre per circa 20 m a pochi centimetri dal muro e lascia 3 facce senza punto (0.9 m² larghe al massimo 9 cm, e due quasi nulle). C'erano già prima; `quote_fisse` è originale e non è stato toccato. **Da decidere con l'utente.**
+4. **Convenzioni dei bankpoint** (`verify3` riga 9, che prima non avevo letto per intero: errore mio): 48 bankpoint di Borgo riportati alle convenzioni:
+   * `muro` con `regola` `muro` (25);
+   * estremi a metà della facciata di un edificio da `nodestring` a `muro`/`muro` (10);
+   * `manuale` con `regola` `manuale` (13).
+
+   Backup `20261214l`. `borgo20.py` ora produce direttamente queste convenzioni.
+5. **`verify3.py`:** corretto un errore mio nella riga che costruisce il grafo (un commento troncava l'istruzione).
+6. **Verifiche:** `sync_cp_bp` 0 cambiamenti, `verify3_dtm` OK, `check_angles` OK. `verify3` dà solo avvisi spiegati:
+   * riga 3: fid 22 della V00000;
+   * riga 21: le 3 facce dell'anello 32;
+   * righe 22 e 23: noti;
+   * riga 24: punti `muro` a meno di 1 m da una linea nelle strisce di muro strette;
+   * `check_regions` riga 5: un punto con `buco` in più, perché la pila tagliata dalla B16470 ha due pezzi.

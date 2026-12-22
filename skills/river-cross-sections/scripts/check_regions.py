@@ -59,7 +59,7 @@ def parts(gs):
             c = shapely.get_coordinates(p)
             if len(c) >= 2: res.append(shapely.linestrings(c))
     return res
-lines0 = parts(bl.geometry) + parts(bd.geometry)
+lines0 = parts(bl.geometry) + parts(bd.geometry) + cfg.extra_lines()   # + extra constraint lines (cfg extra_lines)
 # T-junctions: an endpoint snapped in QGIS onto the interior of another line lies 1e-11..1e-9 m off it (floating point).
 # Rule (method, planar graph): endpoints closer than 1 mm to another line are connected. Here every line is snapped
 # (shapely.snap, 1 mm) to the set of all endpoints, which inserts the endpoint as a vertex of the line it touches.
