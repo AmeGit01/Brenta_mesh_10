@@ -114,6 +114,49 @@ class Config:
         """Number of a section name (the digits after the reach code)."""
         return int(name[-self.raw['sections']['digits']:])
 
+    def composite(self):
+        """Sections made of several nodestrings (sections.composite): {name: [part names in order, left to right]}. Used where a
+        section must be split, e.g. across the holes of bridge piers (BASEMENT needs every nodestring to run along mesh edges)."""
+        return self.raw['sections'].get('composite', {})
+
+    def merge_composite(self, df, name_col):
+        """Boundary GeoDataFrame with the parts of every composite section replaced by ONE row: name = the composite name,
+        geometry = MultiLineString of the parts in order (z kept), other fields and fid (index) from the first part. The row is
+        placed right after the preceding section of its reach (highest number below it), so the layer order stays the reach order.
+        Coordinates of the merged geometry (get_coordinates) run from the left end of the first part to the right end of the last."""
+        comp = self.composite()
+        if not comp:
+            return df
+        import geopandas as gpd, pandas as pd, shapely
+        from shapely.geometry import MultiLineString
+        gcol = df.geometry.name
+        allparts = {p for v in comp.values() for p in v}
+        miss = [p for p in allparts if p not in set(df[name_col])]
+        if miss:
+            raise SystemExit(f'config sections.composite: parts not found in the boundary layer: {sorted(miss)}')
+        new = {}
+        for nm, parts in comp.items():
+            rows = [df[df[name_col] == p].iloc[0] for p in parts]
+            r = rows[0].copy(); r[name_col] = nm
+            r[gcol] = MultiLineString([q for row in rows for q in shapely.get_parts(row[gcol])])
+            new[nm] = (df.index[df[name_col] == parts[0]][0], r)
+        keep = df[~df[name_col].isin(allparts)]
+        out_rows, out_idx = [], []
+        names = list(keep[name_col])
+        after = {}
+        for nm in new:   # predecessor: section of the same reach with the highest number below the composite
+            cand = [x for x in names if self.is_section(x) and self.reach_of(x) == self.reach_of(nm) and self.section_number(x) < self.section_number(nm)]
+            after.setdefault(max(cand, key=self.section_number) if cand else None, []).append(nm)
+        for nm in after.get(None, []):
+            out_idx.append(new[nm][0]); out_rows.append(new[nm][1])
+        for i, r in keep.iterrows():
+            out_idx.append(i); out_rows.append(r)
+            for nm in after.get(r[name_col], []):
+                out_idx.append(new[nm][0]); out_rows.append(new[nm][1])
+        res = gpd.GeoDataFrame(pd.DataFrame(out_rows, index=out_idx), geometry=gcol, crs=df.crs)
+        res.index.name = df.index.name
+        return res
+
     def zones(self):
         """Spacing zones (sections.zones): stretches of a reach with their own spacing/tol, e.g. a denser stretch
         [{"reach": "B", "from": 16150, "to": 16750, "spacing": 20, "tol": 0.2}] (from/to = section numbers, both included)."""

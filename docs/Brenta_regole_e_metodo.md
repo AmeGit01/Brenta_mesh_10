@@ -8,7 +8,7 @@ Il lavoro riguarda un modello idrodinamico bidimensionale del fiume Brenta, da c
 
 Il dominio copre circa 34 km di asta principale, dalla condizione al contorno di monte `BC_caldonazzo` a quella di valle `BC_brenta_valle`, più il Brenta vecchio, che si stacca a Borgo e rientra più a valle.
 
-Le sezioni trasversali sono ogni **50 ± 0.5 m** lungo l'alveo, tranne a Borgo, dove fra la B16150 e la B16750 sono ogni **20 ± 0.2 m** (dal 14 dicembre 2026). Sono divise in **due rami indipendenti**:
+Le sezioni trasversali sono ogni **50 ± 0.5 m** lungo l'alveo, tranne a Borgo, dove fra la B16150 e la B16750 sono ogni **20 m** (dal 14 dicembre 2026). Dal 23 dicembre 2026 la tolleranza è di **mezzo passo**: 50 ± 25 m e 20 ± 10 m, per poter mettere alcune sezioni in punti precisi (ponti). Sono divise in **due rami indipendenti**:
 
 * **V, Brenta vecchio:** dalla **V00000** alla V03000, cioè 61 sezioni. La V00000 è la nodestring della divergenza dall'asta principale.
 * **B, asta principale:** da Caldonazzo a valle, dalla **B00000** alla B33800, cioè 695 sezioni. La B00000 è a 23.02 m dal BC di monte. La B16550 passa per l'idrometro di Borgo: la nodestring `idrometro_Borgo` sta tutta sulla sezione.
@@ -94,9 +94,9 @@ Il grafo planare ha le stesse facce di prima dell'allargamento.
 
 ## 7. Le sezioni
 
-* **Passo:** le sezioni sono distanziate di **50 ± 0.5 m** lungo la linea d'asse. **Borgo, B16150–B16750:** **20 ± 0.2 m** (zona di passo `sections.zones` della configurazione, 14 dicembre 2026). A Borgo il numero di Froude cambia spesso e il modello 1D ha bisogno di sezioni più fitte. Le sezioni B16150, B16550 e B16750 sono rimaste fisse; gli intervalli sono di 20.146 m fino alla B16550 e di 20.181 m dopo. Su richiesta dell'utente ci sono tutte le stazioni. La B16230 è 0.5 m a valle dell'impalcato del Ponte Bordignon, senza toccarlo; la B16450 è disegnata a mano dall'utente; la B16470 attraversa le pile dell'edificio delle paratoie. Dopo le modifiche a mano di B16390, B16410, B16430 e B16450 alcuni intervalli escono da 20 ± 0.2 m (da 18.3 a 21.6 m): l'utente li accetta. Si controlla anche la distanza in linea retta tra centerpoint consecutivi, che nelle curve strette risulta più corta.
+* **Passo:** le sezioni sono distanziate di **50 m** lungo la linea d'asse. **Borgo, B16150–B16750:** **20 m** (zona di passo `sections.zones` della configurazione, 14 dicembre 2026). **Tolleranza (dal 23 dicembre 2026): mezzo passo**, cioè 50 ± 25 m e 20 ± 10 m (`sections.tol` e `zones[].tol`); prima era 50 ± 0.5 m e 20 ± 0.2 m. Serve a mettere le sezioni dei ponti sulla sezione di monte del ponte cambiando il minor numero possibile di sezioni. A Borgo il numero di Froude cambia spesso e il modello 1D ha bisogno di sezioni più fitte. Le sezioni B16150, B16550 e B16750 sono rimaste fisse; gli intervalli sono di 20.146 m fino alla B16550 e di 20.181 m dopo. Su richiesta dell'utente ci sono tutte le stazioni. La B16230 è 0.5 m a valle dell'impalcato del Ponte Bordignon, senza toccarlo; la B16450 è disegnata a mano dall'utente; la B16470 attraversa le pile dell'edificio delle paratoie. Dopo le modifiche a mano di B16390, B16410, B16430 e B16450 alcuni intervalli escono da 20 ± 0.2 m (da 18.3 a 21.6 m): l'utente li accetta. Si controlla anche la distanza in linea retta tra centerpoint consecutivi, che nelle curve strette risulta più corta.
 * **Direzione:** ogni sezione è perpendicolare alla corda della linea d'asse tra s − 1 m e s + 1 m.
-* **Geometria:** la sezione è un **segmento a due vertici** dal bankpoint sinistro al destro, con i vertici uguali ai bankpoint.
+* **Geometria:** la sezione è un **segmento a due vertici** dal bankpoint sinistro al destro, con i vertici uguali ai bankpoint. Fanno eccezione le sezioni disegnate a mano con più vertici (§14 bis) e la **B16470**, che è **composta da tre nodestring** `B16470_1`, `B16470_2`, `B16470_3` (divisa dall'utente il 14 dicembre 2026 perché BASEMENT non accetta una nodestring che attraversa i buchi delle pile). Le verifiche la trattano come una sola sezione (`sections.composite` della configurazione): bankpoint sinistro = primo vertice della prima parte, destro = ultimo vertice dell'ultima; la lunghezza in tabella è la somma delle parti, quindi senza le pile (21.51 m invece di 25.5 m).
 * **Linee incrociate:** una sezione corretta attraversa solo le due linee di piede. Una sezione che incontra un muro coincidente con il piede si ferma 0.5 m prima e attraversa una sola linea; a Borgo alcune sezioni sistemate a mano terminano esattamente su un muro o sulla nodestring di un edificio.
 * **Scelta delle posizioni:** si fa su tutto il ramo in una volta, con candidati ogni 0.25 m e programmazione dinamica. Le priorità, in ordine:
   1. non incrociare nodestring o linee trasversali;
@@ -107,12 +107,19 @@ Il grafo planare ha le stesse facce di prima dell'allargamento.
 * **Nomi:** lettera del ramo seguita dalla posizione nel ramo moltiplicata per 50, a cinque cifre: `V00000` … `V03000`, `B00000` … `B33800`. A Borgo il numero cresce di 20: B16150, B16170, …, B16730, B16750. Un salto di nome è ammesso solo dove manca una stazione ed è registrato come eccezione di passo. Il nome è nominale; la progressiva vera è in `s_m` dei centerpoint. Per esempio la B16000 è a s = 16 102.77 m.
 * **Sezione dell'idrometro di Borgo:** la **B16550** contiene la nodestring `idrometro_Borgo`: i due vertici della nodestring stanno esattamente sulla sezione, che si allunga di 1.25 m a sinistra, fino al muro esterno. Così fu deciso dall'utente il 1° dicembre 2026; prima le due linee coincidevano. È la misura di portata più affidabile del modello. I bankpoint della B16550 sono `manuale`.
 * **V00000:** è la nodestring della divergenza. I suoi bankpoint sono i due estremi, con `tipo` `nodestring` e `regola` `V00000`; il centerpoint è l'incrocio con la linea d'asse V.
-* **Ponti e pile:** nessuna sezione cade dentro un ponte. Eccezioni volute dall'utente il 14 dicembre 2026, a Borgo:
-  * la B16230 è 0.5 m a valle di `Ponte_Bordignon_valle`, dentro la zona `keep_clear`, ma non tocca l'impalcato;
-  * la B16470 attraversa le due pile dell'edificio delle paratoie (punti con `buco` = 1);
-  * la B16450, disegnata a mano, passa per un vertice del contorno di una pila (breakline 1073).
+* **Ponti (dal 23 dicembre 2026):** ogni ponte ha una sezione **sulla sezione di monte del ponte**, cioè sulla nodestring `*_monte` (decisione dell'utente). La sezione sta sulla linea, ma solo fra i bankpoint calcolati sul DTM con le regole solite (§8); i due estremi sono inseriti come vertici nella nodestring `*_monte` e nella breakline che le sta sotto, così le tre linee coincidono esattamente. Si è spostata la sezione più vicina, senza rinominare:
 
-  La B33150 è 9 m a valle del Ponte Filippini.
+  | Ponte | Nodestring | Sezione | Breakline |
+  |---|---|---|---|
+  | P13 (Ponte Cervia) | `P13_monte_idrometro_Ponte_Cervia` | B03850 | 1421 |
+  | P17 | `P17_monte` | B07050 | 1113 |
+  | P20 | `P20_monte` | B09850 | 1115 |
+  | P27 | `P27_monte` | B11500 | 1117 |
+  | Ponte Filippini | `Ponte_Filippini_monte` | B33150 | 1417 |
+
+  Nella B11500 un vertice intermedio della breakline 1117 sta a 4·10⁻¹⁰ m dalla sezione e non ne è vertice: è la stessa situazione che la `P27_monte` aveva già. Il Ponte Zaccon non ha nodestring di ponte (solo l'idrometro) e non ha sezione propria. Nessun ponte cade nel tratto protetto fra la divergenza e la confluenza.
+* **Ponte Bordignon (B16230):** sezione a **4 vertici**, da sinistra a destra: lato esterno del muretto sinistro, lato interno del muretto sinistro, lato interno del muretto destro, lato esterno del muretto destro (vertici delle breakline dei muretti). Bankpoint `muro`/`muro`. Prende il posto della B16230 di prima, che era 0.5 m a valle dell'impalcato.
+* **Pile:** la B16470 aggira le pile dell'edificio delle paratoie con tre parti (sopra); i punti pila 1117 e 1119 aggiunti il 14 dicembre, doppi degli originali 61 e 62 da quando le pile non sono più tagliate, sono stati tolti il 23 dicembre. La B16450, disegnata a mano, passa per un vertice del contorno di una pila (breakline 1073).
 * **Estremi a Borgo:** la sezione attraversa il muro e finisce sulla sua linea esterna, oppure finisce sulla nodestring dell'edificio (`edificio_*`). Dove non ci sono né muri né edifici, la distanza dal centro è interpolata fra le sezioni disegnate a mano dall'utente (`regola` `interp_borgo20`). Vedi [borgo20.md](scripts/borgo20.md).
 
 ## 8. I bankpoint
@@ -173,7 +180,7 @@ Il controllo vale anche dopo aver arrotondato le coordinate delle linee a 1 mm e
 
 **Linee di `quote_fisse`** (14 dicembre 2026): BASEmesh riceve anche le linee di `quote_fisse`, che quindi dividono le facce come le breakline. Le verifiche dei punti regione ne tengono conto (chiave `extra_lines` della configurazione), ma solo per gli anelli 29 e 32. Gli altri anelli coincidono entro 1 mm con le breakline dei muri e aggiungerebbero solo schegge sotto il millimetro.
 * L'anello 29 delimita il muro a destra di B16390–B16430, che ora ha i suoi punti `muro`.
-* L'anello 32, sotto il Ponte Bordignon, corre per circa 20 m a pochi centimetri dalle linee del muro: lascia tre facce sottilissime senza punto (0.9 m², larghe al massimo 9 cm, e due quasi nulle). `quote_fisse` è un layer originale e non è stato modificato.
+* L'anello 32, sotto il Ponte Bordignon, corre per circa 20 m a pochi centimetri dalle linee del muro: lascia facce sottilissime senza punto (dal 23 dicembre 2026 sono due: 0.93 m², larga al massimo 9 cm, e una quasi nulla). `quote_fisse` è un layer originale e non è stato modificato.
 
 ## 11. Scrittura dei file e ambiente
 
@@ -228,37 +235,20 @@ Le nodestring `link_borgo_monte`, `link_borgo_valle`, `check_portata_1` e `check
 
 ## 14 bis. Eccezioni
 
-Accettate dall'utente il 24 novembre 2026, dopo le ultime modifiche a mano, e aggiornate il 14 dicembre 2026 dopo il passaggio di Borgo a 20 m. Sono registrate, con il motivo, in `exceptions` di [rcs_config_brenta_vb.json](rcs_config_brenta_vb.json), e le verifiche le confrontano con le violazioni trovate.
+Accettate dall'utente il 24 novembre 2026, dopo le ultime modifiche a mano, e aggiornate il 14 dicembre 2026 dopo il passaggio di Borgo a 20 m e il 23 dicembre 2026 (ponti, tolleranza a mezzo passo). Sono registrate, con il motivo, in `exceptions` di [rcs_config_brenta_vb.json](rcs_config_brenta_vb.json), e le verifiche le confrontano con le violazioni trovate.
 
-**Sezioni con più di due vertici:** B16100, B16390 e B16430 (3 vertici, disegnate così dall'utente).
+**Sezioni con più di due vertici:** B16100, B16390 e B16430 (3 vertici, disegnate così dall'utente); B16230 (Ponte Bordignon, 4 vertici, su indicazione dell'utente, 23 dicembre 2026).
 
 **Regola dei nodi vicini (raggio 2 m):**
 
 | Sezione | Motivo |
 |---|---|
 | B15950 | vertice vicino (1.04 m) su una linea bloccata dei muri di Borgo |
-| B16190, B16230, B16250, B16290, B16310, B16330, B16430, B16450, B16570, B16590, B16650, B16670 | sezioni di Borgo ogni 20 m (14 dicembre 2026): vertice vicino su una linea bloccata dei muri, da 0.47 a 1.94 m |
+| B16190, B16250, B16290, B16310, B16330, B16430, B16450, B16570, B16590, B16650, B16670 | sezioni di Borgo ogni 20 m (14 dicembre 2026): vertice vicino su una linea bloccata dei muri, da 0.47 a 1.94 m |
 | B16390 | vertice della breakline 914 a 0.77 m, che è anche vertice di `edificio_borgo_sx_2`, e vertice della linea bloccata del muro 893 a 1.08 m |
-| B16470 | due vertici del contorno della pila 1073 (1.28 e 1.73 m), vicini a punti regione; la sezione attraversa le pile su richiesta dell'utente |
 | B08900 | vertici 649 e 650 (1.05 e 0.89 m): spostarli porterebbe via un punto regione o creerebbe un angolo di 7.3° |
 
-**Passo (50 ± 0.5 m, lungo la linea d'asse o in linea retta):**
-
-| Coppia | Motivo |
-|---|---|
-| V00000–V00050 | 52.36 m: la V00000 è la nodestring della divergenza, fissa |
-| V01050–V01100 | 50.517 m: V01050 modificata a mano |
-| B01150–B01200 | 50.52 m: B01150 modificata a mano |
-| B01900–B01950 | curva stretta, 48.13 m in linea retta; B01900 modificata a mano |
-| B02000–B02050 | 50.502 m: B02000 modificata a mano |
-| B02100–B02150 | curva stretta dopo l'unione dei rami, 47.32 m in linea retta |
-| B02250–B02300 | curva di quasi 90° dopo l'unione dei rami, 42.47 m in linea retta |
-| B15900–B15950, B15950–B16000 | 50.52 e 50.50 m: sezioni modificate a mano |
-| B16050–B16100 | 49.13 m in linea retta: sezioni di Borgo modificate a mano |
-| B16390–B16410, B16410–B16430, B16430–B16450, B16450–B16470, B16470–B16490 | zona a 20 ± 0.2 m: 20.33, 20.55, 18.30, 21.89 e 19.78 m (l'ultima in linea retta), per le sezioni modificate o aggiunte a mano dall'utente (14 dicembre 2026) |
-| B16850–B16900 | 50.62 m lungo la linea d'asse: B16850 allargata a mano (eccezione del 26 novembre 2026) |
-| B17050–B17100 | 50.509 m: B17100 modificata a mano |
-| B27350–B27400 | curva stretta, 47.85 m in linea retta |
+**Passo:** nessuna eccezione. Le 18 coppie registrate fino al 14 dicembre 2026 (con la tolleranza di 0.5 e 0.2 m) rientrano tutte in 50 ± 25 m e 20 ± 10 m e sono state tolte il 23 dicembre 2026; l'elenco è in [workflow.md](workflow.md).
 
 **Angoli sotto i 30°:** breakline 853 e 1126 a Borgo (17.3°); breakline 1367 con la B17900 (27.5°).
 

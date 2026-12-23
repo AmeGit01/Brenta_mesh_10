@@ -224,3 +224,14 @@ Script della skill con `docs/rcs_config_brenta_vb.json`, poi gli script di anali
 | 7 | `borgo20.py prep only=… allow_clear=… allow_hole=…`, `insert`, `regions changed=…`; `regions2.py`; `write3.py` | B16230 e B16470 aggiunte; B16450 dell'utente inserita; punti regione | backup `20261214e` |
 | 8 | `sync_cp_bp.py`, `write3.py` | centerpoint e bankpoint di B16390, B16410, B16430 modificate a mano | backup `20261214f` |
 | 9 | `write3.py` (chiave `bd`), `sync_cp_bp.py` | estremo sinistro della B16430 riportato sull'incrocio con `edificio_borgo_sx_2` (sporgeva di 0.5 mm) | backup `20261214g`, `20261214h` |
+
+## Dodicesimo passo (23 dicembre 2026): sezioni sui ponti, tolleranza a mezzo passo
+
+| # | Script | Cosa fa | Produce |
+|---|---|---|---|
+| 1 | configurazione; `common.py`, `verify3.py`, `sync_cp_bp.py`, `sections_csv.py`, `locked_lines.py` della skill | tolleranza 50 ± 25 e 20 ± 10 m; sezione composta B16470 (`sections.composite`: tre nodestring trattate come una sezione); tolta la zona `keep_clear`; `locked_lines --derived` usa anche `extra_lines` | |
+| 2 | [`ponti23.py`](ponti23.md) `prep`; `next_bed.py`, `obst.py`, `bank.py` della skill; `ponti23.py assemble`; `regions2.py`; `ponti23.py regions` | B03850, B07050, B09850, B11500, B33150 sulle nodestring di monte dei ponti; B16230 a 4 vertici sul Ponte Bordignon; punti regione | `work/ponti_payload.json` |
+| 3 | `write3.py` | scrittura | backup `20261223` (stato di partenza), `20261223a` |
+| 4 | `ponti23.py vtx`, `write3.py` | estremi delle sezioni dei ponti inseriti come vertici delle nodestring di monte e delle breakline sottostanti | backup `20261223b` |
+| 5 | `sync_cp_bp.py`, `fix_manual.py`, `snap_near_nodes.py`, `check_regions.py`, `check_angles.py`, `verify3_dtm.py`, `verify3.py` | verifiche; eccezioni aggiornate | stampa |
+| 6 | `sections_csv.py` | tabella delle sezioni | `docs/Brenta_sections_50m_mesh10.csv` |

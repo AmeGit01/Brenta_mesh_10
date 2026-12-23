@@ -1002,3 +1002,57 @@ Con il consenso dell'utente:
    * righe 22 e 23: noti;
    * riga 24: punti `muro` a meno di 1 m da una linea nelle strisce di muro strette;
    * `check_regions` riga 5: un punto con `buco` in più, perché la pila tagliata dalla B16470 ha due pezzi.
+
+## 23 dicembre 2026: sezioni sui ponti, Ponte Bordignon, tolleranza a mezzo passo
+
+Richiesta dell'utente, con le risposte ai dubbi:
+* ponti: la sezione sta sulla linea di monte, con la larghezza solita;
+* tolleranza a mezzo passo su tutto;
+* B16390, B16410 e B16430 non si toccano (l'allargamento a destra e il raddrizzamento della B16430 sono stati annullati dall'utente);
+* la B16470 è una sezione in tre parti.
+
+1. **Backup di partenza** `*_backup_20261223.gpkg` (8 layer, SHA-256 verificati).
+2. **Configurazione** (`docs/rcs_config_brenta_vb.json`):
+   * passo 50 ± 25 m (`sections.tol`), zona B16150–B16750 20 ± 10 m;
+   * `sections.composite` = B16470 → `B16470_1`, `_2`, `_3`;
+   * tolta la zona `keep_clear` del Ponte Bordignon.
+3. **Skill:**
+   * `common.composite()` e `common.merge_composite()`, usate da `verify3.py`, `sync_cp_bp.py` e `sections_csv.py`;
+   * `locked_lines.py --derived` aggiunge `extra_lines` al grafo; senza, l'anello 29 faceva sembrare un muro la `sponda_antro` e bloccava a torto le breakline 949, 853 e 894–896.
+4. **[`ponti23.py`](scripts/ponti23.md)**, backup `20261223a`. Ogni sezione spostata mantiene il nome:
+
+   | Sezione | Spostata su |
+   |---|---|
+   | B03850 | `P13_monte_idrometro_Ponte_Cervia` |
+   | B07050 | `P17_monte` |
+   | B09850 | `P20_monte` |
+   | B11500 | `P27_monte` |
+   | B33150 | `Ponte_Filippini_monte` |
+   | B16230 | Ponte Bordignon, 4 vertici fra i lati esterni e interni dei muretti |
+
+   * Le larghezze ai ponti calano (per esempio B11500 da 29.8 a 17.1 m), perché i bankpoint sono calcolati sulla linea del ponte.
+   * Tutti i passi rientrano nelle tolleranze: il più lungo è 71.08 m (B33150–B33200), il più corto nella zona a 20 m è 12.30 m (B16210–B16230).
+   * Punti regione: tolti 311, 414, 971, 991, 1013, 1109, 1113, 1120, 1121 e i doppioni delle pile 1117 e 1119; nuovi 1124 (`bed_borgo`) e 1125 (`muro`).
+5. **Vertici in comune** (`ponti23.py vtx`), backup `20261223b`. Gli estremi delle sezioni dei ponti stavano a circa 1e-10 m dalle nodestring di monte e dalle breakline sottostanti (1421, 1113, 1115, 1117, 1417), e il grafo aveva facce di area nulla. Ora sono vertici di tutte e tre le linee; la geometria non cambia.
+6. **Eccezioni:**
+   * aggiunta la B16230 fra le sezioni con più vertici (4, indicazione dell'utente);
+   * tolta la B16230 dalle linee bloccate dei muri e la B16470 dai nodi vicini, perché non servono più;
+   * tolte tutte le 18 eccezioni di passo, che rientrano nelle nuove tolleranze. Le coppie erano:
+     * V00000–V00050, V01050–V01100;
+     * B01150–B01200, B01900–B01950, B02000–B02050, B02100–B02150, B02250–B02300;
+     * B15900–B15950, B15950–B16000, B16050–B16100;
+     * B16390–B16410, B16410–B16430, B16430–B16450, B16450–B16470, B16470–B16490;
+     * B16850–B16900, B17050–B17100, B27350–B27400.
+7. **Sezioni invariate**, controllate sul backup di partenza: tutte tranne le sei sopra. In particolare non sono cambiate:
+   * B16150, quindi la zona a 20 m resta B16150–B16750;
+   * B16000, B16050, B16100;
+   * B16470_1..3;
+   * B16550 (idrometro di Borgo);
+   * V03000 e tutto il tratto V/B fra la divergenza e la confluenza.
+8. **Verifiche:** `sync_cp_bp` 0 cambiamenti; `fix_manual` 0 facce senza punto; `snap_near_nodes` 0; `check_angles` OK; `verify3_dtm` OK. `verify3` dà solo avvisi noti:
+   * riga 3: fid 22 della V00000 e id nulli di `B16470_1..3`;
+   * riga 21: 2 facce dell'anello 32 (erano 3);
+   * righe 22–24.
+
+   Tabella delle sezioni rigenerata: la B16470 ora misura 21.51 m (somma delle parti, senza le pile) invece di 25.5 m.
+9. **Da fare:** rigenerare la mesh. L'analisi statistica del passo aspetta il via dell'utente.

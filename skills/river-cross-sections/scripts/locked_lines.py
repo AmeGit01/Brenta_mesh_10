@@ -22,7 +22,8 @@ bn, mid = cfg.f('boundary', 'name'), cfg.f('regions', 'mat_id')
 # O = breaklines, NS = nodestrings that are not sections (sections are not obstacles)
 O = {int(f): shapely.get_coordinates(g) for f, g in bl.geometry.items() if g is not None and not g.is_empty}
 NS = [LineString(shapely.get_coordinates(g)) for n, g in zip(bd[bn], bd.geometry) if not cfg.is_section(n)]
-fc = list(polygonize(unary_union([LineString(c) for c in O.values()] + NS)))
+# + cfg extra_lines (constraint lines also given to BASEmesh, e.g. quote_fisse): they close wall faces too (derived layers only)
+fc = list(polygonize(unary_union([LineString(c) for c in O.values()] + NS + (cfg.extra_lines() if args.derived else []))))
 T = shapely.STRtree(fc)
 walls = {int(T.query(p, predicate='within')[0]) for p in rg[rg[mid].isin(cfg['locked']['mat_ids'])].geometry}
 B = shapely.union_all([fc[i].boundary for i in walls]).buffer(P['buffer'])

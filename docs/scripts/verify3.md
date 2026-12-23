@@ -56,6 +56,12 @@ Solo stampa: una riga numerata per controllo, che termina con `OK` o `**CHECK**`
   * nuovi punti il cui nome non coincide con la regione originale nello stesso luogo, come diagnostica.
 * **(H) GeoPackage:** `integrity_check`, voci dell'R-tree, sistema di riferimento 25832 e tipo di geometria.
 
+## Modifiche del 23 dicembre 2026
+
+* **Sezioni composte** (`sections.composite`): le parti `B16470_1`, `B16470_2` e `B16470_3` sono unite in una sola riga B16470 prima dei controlli (`cfg.merge_composite`). Ogni parte deve avere 2 vertici.
+* **Passo:** la tolleranza si legge dalla configurazione (`sections.tol` e `zones[].tol`). Dal 23 dicembre è di 50 ± 25 e 20 ± 10 m.
+* **Eccezioni:** non sono più scritte nel codice (la sezione qui sotto è storica). Stanno in `exceptions` della configurazione, e la riga 15 controlla che le anomalie di passo coincidano esattamente con quelle registrate.
+
 ## Eccezioni
 
 Le eccezioni sono scritte nel codice, come deciso dall'utente il 18 novembre:

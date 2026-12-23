@@ -32,6 +32,7 @@ b = gpd.read_file(cfg.layer('out', 'boundary')); cl = gpd.read_file(cfg.layer('o
 cp = gpd.read_file(cfg.layer('out', 'centerpoints')); bp = gpd.read_file(cfg.layer('out', 'bankpoints'))
 bn, cn, cr, c0 = F('boundary', 'name'), F('centerline', 'name'), F('centerline', 'reach'), F('centerline', 's0')
 cpn, cps, cpr = F('centerpoints', 'name'), F('centerpoints', 's'), F('centerpoints', 'reach')
+b = cfg.merge_composite(b, bn)   # composite sections (sections.composite): parts -> one row; centre on the part crossing the centerline
 issec = [cfg.is_section(n) for n in b[bn]]
 sec = b[issec]; ns = b[[not x for x in issec]]
 CP = {getattr(r, cpn): r for r in cp.itertuples()}; BP = {getattr(r, F('bankpoints', 'name')): r for r in bp.itertuples()}

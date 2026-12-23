@@ -24,6 +24,7 @@ fb, fc, fp = cfg['fields']['boundary'], cfg['fields']['centerpoints'], cfg['fiel
 b = rd('boundary'); cp = rd('centerpoints'); bp = rd('bankpoints')
 BV = cfg['bankpoint_values']
 # sections = boundary features whose name matches the section pattern; s = chainage per section; side = bankpoint row per name
+b = cfg.merge_composite(b, fb['name'])   # composite sections: one row, length = sum of the parts
 sec = b[[cfg.is_section(n) for n in b[fb['name']]]]; s = dict(zip(cp[fc['name']], cp[fc['s']])); side = {r[fp['name']]: r for _, r in bp.iterrows()}
 # f(x, n): rounded number or empty string for null/NaN
 def f(x, n): return '' if x is None or x != x else round(float(x), n)
